@@ -850,6 +850,7 @@ const CONFIG = {
 
   // 화면
   pixelRatioMax: 2,
+  mobileFullscreen: true,   // 휴대폰(터치가 주 입력): 첫 톡에 전체 화면 + 가로 고정(안드로이드 크롬 등. 아이폰은 브라우저가 막아 둬서 안 됨)
   // 눈(배경) — 카메라 초점처럼 세 겹 + 앞쪽 눈 + 반짝임(자세한 설명은 '눈' 코드 위). n = 수, r = 반지름(px), a = 투명도, vy = 떨어지는 빠르기(px/초),
   // fr·sw = 옆으로 흔들리는 빠르기·폭(px), d = 바람에 밀리는 정도(가까울수록 큼)
   // 눈 수(n)는 처음 시안(240·130·16·7)의 약 75%
@@ -1511,10 +1512,24 @@ function readPointer(e) {
   pointer.y = clamp((e.clientY - stageTop) / stageScale, 0, 1080);
 }
 addEventListener('pointermove', e => { if (run.demo) return; readPointer(e); moveCross(); }, { passive: true });   // 자동 시연 중에는 시연 조준선이 움직임
+// 휴대폰(터치가 주 입력): 첫 톡에 전체 화면 + 가로 고정. 브라우저는 톡 한 번(사용자 동작) 뒤에만 전체 화면을 허락해서 여기서 함.
+// 안드로이드 크롬 등에서는 되고, 아이폰은 브라우저가 웹 페이지 전체 화면을 막아 둬서 조용히 넘어감. 한 번만 시도(사용자가 나가면 그대로 둠).
+// 행사장 노트북(마우스)에는 안 함 — 이미 실행.bat이 전체 화면
+let fsTried = false;
+function tryFullscreen() {
+  if (fsTried || !CONFIG.mobileFullscreen || !matchMedia('(pointer: coarse)').matches) return;
+  fsTried = true;
+  const el = document.documentElement, req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req || document.fullscreenElement || document.webkitFullscreenElement) return;
+  const lock = () => { try { const o = screen.orientation; if (o && o.lock) o.lock('landscape').catch(() => {}); } catch (e) { /* 가로 고정을 못 해도 그대로 */ } };
+  try { const p = req.call(el, { navigationUI: 'hide' }); if (p && p.then) p.then(lock, () => {}); else setTimeout(lock, 300); }
+  catch (e) { /* 전체 화면을 지원하지 않으면 그대로 */ }
+}
 let lastTriggerAt = -1e9;   // 마지막 방아쇠 시각(ms)
 addEventListener('pointerdown', e => {
   if (e.button !== 0) return;          // 방아쇠 = 왼쪽 버튼
   e.preventDefault();
+  tryFullscreen();
   if (e.timeStamp - lastTriggerAt < CONFIG.shotCooldown * 1000) return;   // 총 스위치가 떨려 겹쳐 눌린 것은 무시(보너스 B 총알 2발이 한꺼번에 줄지 않게)
   lastTriggerAt = e.timeStamp;
   if (run.demo) { SFX.unlock(); endDemo(); return; }   // 시연 중에 쏘면 타이틀로(다음 한 발로 시작)
