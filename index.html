@@ -9,7 +9,8 @@
      움직임: 전개도가 접히며 등장, 총알 줄기와 명중 고리, 맞은 반동, 금빛 모서리·꼭짓점, 마지막 면 느린 화면, 피버 금가루, 피날레에서 쏘는 불꽃
      화면: 글씨 모두 에이투지체, 전개도 지도, 점수 팝업 테두리, 보너스 A 점수판 배경, 타이틀 TOP 3, 휴대폰 큰 글씨·이름 쓰기, 자동 화질
      고친 것: 휴대폰 전체 화면이 늘 거절됨, 시간 막대가 앞 단계 길이로 시작함, 닫힐 때 카드가 빈 상자로 쪼그라듦, 보너스 A 조준선 색이 정답을 알려 줌,
-          별 변신 때 뿔이 화면 밖으로 나가 이름을 덮음, '면마다 뿔 N개'(한 면에 N개로 읽힘) → '면 N개에 뿔 하나씩' -->
+          별 변신 때 뿔이 화면 밖으로 나가 이름을 덮음, '면마다 뿔 N개'(한 면에 N개로 읽힘) → '면 N개에 뿔 하나씩'
+     고친 것(2026-12-31): 브라우저의 그래픽이 잠깐 끊겼다 돌아오면 입체가 어둡고 배경이 빈 채로 남던 것 → 저절로 되살림('그래픽이 끊겼다 돌아올 때') -->
 <meta name="description" content="정다면체의 면을 모두 맞혀 별로 바꾸는 사격 게임 · 트리 꼭대기의 별 · 북극성을 찾아라 · 케플러의 우주">
 <!-- 카카오톡·SNS 링크 미리보기(오픈 그래프). 그림은 og-image.jpg(1200×600, 카카오톡에 맞는 2:1)
      og:url·og:image는 https로 시작하는 전체 주소여야 함(GitHub Pages: https://sejongeuler.github.io/star/).
@@ -542,6 +543,9 @@
   .pk.hit, #t-tune.hit { transform: scale(.96); filter: brightness(1.2); }
   /* 모드를 바꾸는 동안 잠깐 덮는 막 */
   #veil { background: #050a18; opacity: 0; pointer-events: none; }
+  /* 그래픽이 끊겨 되살리는 동안의 안내: 금방 돌아오면 안 보이고, 0.8초가 넘을 때만 */
+  #gfx-note { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 24px 48px; border-radius: 20px; background: rgba(5,16,30,.94); color: #fff; font-family: var(--sans); font-weight: 700; font-size: 40px; white-space: nowrap; opacity: 0; pointer-events: none; }
+  html.gfx-lost #gfx-note { opacity: 1; transition: opacity .25s .8s; }
 
   /* ===== 작은 화면(휴대폰, html.small): 무대가 1/2보다 작게 줄어들 때 글씨만 키움 ===== */
   html.small .label { font-size: 30px; letter-spacing: .06em; }
@@ -798,6 +802,7 @@
 
   <div id="veil" class="layer"></div>   <!-- 모드를 바꾸는 동안 잠깐 덮는 막 -->
   <canvas id="glowfx" class="layer" width="1920" height="1080"></canvas>
+  <div id="gfx-note">화면을 되살리는 중이에요</div>
   <div id="cross"><div id="cross-in"></div></div>
   <div id="boot">불러오는 중…</div>
 </div>
@@ -1176,6 +1181,7 @@ const CONFIG = {
   // 화면
   pixelRatioMax: 2,
   // 자동 화질: 화면 한 장에 slowMs(밀리초)보다 오래 걸리는 일이 frames번쯤 쌓이면 3D 그림의 촘촘함을 scale배로 줄이고 눈도 가볍게. 줄여도 빨라지지 않으면 되돌림
+  gfxReload: 8,   // 그래픽이 끊긴 뒤 이만큼(초) 지나도 돌아오지 않으면 페이지를 새로 엶(revive)
   autoQuality: { on: true, slowMs: 25, frames: 60, scale: [1, 0.75, 0.55] },
   mobileFullscreen: true,   // 휴대폰(터치가 주 입력): 첫 톡에 전체 화면 + 가로 고정(안드로이드 크롬 등. 아이폰은 브라우저가 막아 둬서 안 됨)
   // 눈(배경) — 카메라 초점처럼 세 겹 + 앞쪽 눈 + 반짝임(자세한 설명은 '눈' 코드 위). n = 수, r = 반지름(px), a = 투명도, vy = 떨어지는 빠르기(px/초),
@@ -1342,7 +1348,13 @@ const VIEW = { tetra: () => qLook(V3(1, 1, 1), 0.35, 0.34), cube: () => qE(0.5, 
 const stageEl = $('#stage');
 const renderer = (() => {
   try { return new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }); }
-  catch (e) { bootFail('3D 그래픽(WebGL)을 켜지 못했어요. 브라우저 설정에서 하드웨어 가속을 켜거나 그래픽 드라이버를 확인해 주세요.'); throw e; }
+  catch (e) {
+    // 그래픽이 끊겨서 스스로 새로 연 뒤라면 저절로 다시 시도(크롬은 2분 안에 두 번 끊기면 3D를 잠시 막아 둠). 5분이 지나도 안 되면 그만둠
+    let again = false; try { again = Date.now() - sessionStorage.getItem('tts.gfx') < 300000; } catch (x) { }
+    if (again) setTimeout(() => location.reload(), 15000);
+    bootFail(again ? '그래픽이 잠깐 끊겼어요. 15초마다 저절로 다시 시도하고 있어요.' : '3D 그래픽(WebGL)을 켜지 못했어요. 브라우저 설정에서 하드웨어 가속을 켜거나 그래픽 드라이버를 확인해 주세요.');
+    throw e;
+  }
 })();
 renderer.setSize(1920, 1080);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1377,6 +1389,45 @@ scene.environment = makeEnvironment();
 scene.add(new THREE.AmbientLight(0xffffff, 0.12));
 const keyLight = new THREE.DirectionalLight(0xfff2dc, 1.6); keyLight.position.set(-3, 5, 7); scene.add(keyLight);
 const rimLight = new THREE.DirectionalLight(0x9db8ff, 0.6); rimLight.position.set(5, -2, -5); scene.add(rimLight);
+
+/* ---------------- 그래픽이 끊겼다 돌아올 때 ----------------
+   노트북 절전 · 화면 연결 · 그래픽 드라이버 재시작 등으로 브라우저의 그래픽이 잠깐 끊겼다 돌아오면, 처음에 한 번만 만들어 둔 것이 모두 지워져 있음
+   (입체를 밝히는 주변 빛 · 주사위 숫자 · 별하늘과 산 · 눈송이와 빛 그림). 다시 만들지 않으면 입체가 어둡고 배경이 빈 채로 남음
+   → 한 번만 그리는 그림은 모두 art()로 적어 두고, 돌아오면 revive()가 한꺼번에 다시 만듦. 끊겨 있는 동안 게임은 멈춤(시간이 줄지 않고, 쏴도 무시) */
+const ART = [];   // 한 번만 그려 두는 그림들 { cv, g, paint }
+let gfxLost = false, gfx3d = true, gfxOldEnv = false, gfxTimer = 0, gfxDog = 0, gfxTry = 0;   // gfxLost = 되살리는 중(게임 멈춤), gfx3d = 3D 그래픽이 살아 있는지
+function art(cv, paint) {   // 그림을 그리고, 어떻게 그리는지 적어 둠(같은 캔버스를 다시 부르면 새 그림으로 바꿈)
+  let a = ART.find(o => o.cv === cv);
+  if (a) a.paint = paint; else { a = { cv, g: cv.getContext('2d'), paint }; ART.push(a); cv.addEventListener('contextrestored', gfxBack); }
+  artDraw(a);
+  return cv;
+}
+function artDraw(a) { a.cv.width = a.cv.width; a.paint(a.g, a.cv); }   // 크기를 다시 넣으면 그림과 붓 설정이 모두 비워짐
+function gfxWatch() {   // 끝내 돌아오지 않으면 페이지를 새로 엶(기록과 설정은 남아 있음)
+  clearTimeout(gfxDog);
+  gfxDog = setTimeout(() => {
+    if (!gfxLost) return;
+    if (document.hidden) { gfxWatch(); return; }
+    try { sessionStorage.setItem('tts.gfx', Date.now()); } catch (e) { }   // 새로 연 화면에서 3D가 아직 막혀 있으면 다시 시도하라는 표시
+    location.reload();
+  }, CONFIG.gfxReload * 1000);
+}
+function gfxBack() { clearTimeout(gfxTimer); gfxTimer = setTimeout(revive, 50); }   // 여러 장이 잇달아 돌아오므로 조금 모아서 한 번에
+function revive() {
+  if (!gfx3d) return;   // 3D가 아직이면 돌아올 때 다시 불림
+  if (gfxTry++ < 40 && ART.some(a => a.g.isContextLost && a.g.isContextLost())) { gfxBack(); return; }
+  gfxTry = 0;
+  try {
+    ART.forEach(artDraw);
+    if (gfxOldEnv) { gfxOldEnv = false; scene.environment = makeEnvironment(); warmUp(); }
+    if (goal().redraw) goal().redraw();
+  } finally {
+    quality.slow = 0;   // 되살리느라 느렸던 것으로 화질을 낮추지 않게
+    gfxLost = false; clearTimeout(gfxDog); document.documentElement.classList.remove('gfx-lost');
+  }
+}
+renderer.domElement.addEventListener('webglcontextlost', () => { gfxLost = gfxOldEnv = true; gfx3d = false; document.documentElement.classList.add('gfx-lost'); gfxWatch(); });
+renderer.domElement.addEventListener('webglcontextrestored', () => { gfx3d = true; gfxBack(); });
 
 const ENV = 0.6;
 const MAT = {
@@ -2614,6 +2665,7 @@ function restoreFlashes() {
 
 /* ---------------- 사격 ---------------- */
 function fire() {
+  if (gfxLost) return;   // 그래픽이 끊겨 아무것도 안 보이는 동안 쏜 것은 무시
   lastInputAt = gameTime;
   if (!run.demo) wakeSound();   // 첫 방아쇠 때 소리 시작(시연에서 컴퓨터가 쏘는 것은 빼고)
   const ci = $('#cross-in'); ci.classList.remove('kick'); void ci.offsetWidth; ci.classList.add('kick');
@@ -3512,12 +3564,14 @@ function numMat(n, color, underline) {   // 숫자 판 재질(같은 숫자·색
   const key = `${n}|${color}|${underline}`;
   if (!numMatCache.has(key)) {
     const c = document.createElement('canvas'); c.width = c.height = 256;
-    const g = c.getContext('2d');
-    g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = `800 ${n >= 10 ? 128 : 150}px A2Z, 'Malgun Gothic', sans-serif`;
-    g.fillText(String(n), 128, 138);
-    if (underline) { const w = g.measureText(String(n)).width; g.fillRect(128 - w / 2, 208, w, 14); }   // 6과 9 구분
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+    art(c, g => {
+      g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `800 ${n >= 10 ? 128 : 150}px A2Z, 'Malgun Gothic', sans-serif`;
+      g.fillText(String(n), 128, 138);
+      if (underline) { const w = g.measureText(String(n)).width; g.fillRect(128 - w / 2, 208, w, 14); }   // 6과 9 구분
+      t.needsUpdate = true;
+    });
     numMatCache.set(key, new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
   }
   return numMatCache.get(key);
@@ -4108,7 +4162,7 @@ function popup(x, y, html, cls = '') {
    2) 빛살: 렌즈에 맺히는 십자 빛 — 가로가 가장 길고, 끝으로 갈수록 가늘고 흐려짐. 가는 대각선 둘
    3) 빛 고리: 얇고 흐린 고리가 빠르게 퍼지며 사라짐
    4) 반짝이: 금빛·흰빛 불티가 사방으로 튀어 공기 저항으로 느려지고 살짝 처지며, 짧은 궤적을 남기고 반짝이다 사라짐 */
-function makeSprite(S, paint) { const cv = document.createElement('canvas'); cv.width = cv.height = S; paint(cv.getContext('2d'), S); return cv; }
+function makeSprite(S, paint) { const cv = document.createElement('canvas'); cv.width = cv.height = S; return art(cv, g => paint(g, S)); }
 function radialSprite(S, stops) {
   return makeSprite(S, (g, s) => {
     const gr = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
@@ -4119,8 +4173,7 @@ function radialSprite(S, stops) {
 const FLASH_IMG = radialSprite(256, [[0, 'rgba(255,255,250,1)'], [0.1, 'rgba(255,246,220,.9)'], [0.3, 'rgba(255,220,150,.45)'], [0.6, 'rgba(255,196,110,.12)'], [1, 'rgba(255,180,90,0)']]);
 const SPARK_IMG = radialSprite(32, [[0, 'rgba(255,255,255,1)'], [0.25, 'rgba(255,240,200,.9)'], [0.55, 'rgba(255,200,110,.25)'], [1, 'rgba(255,190,90,0)']]);
 const SPIKE_IMG = (() => {   // 빛살 한 줄: 왼쪽 끝(가운데)이 가장 밝고 하얗고, 오른쪽 끝으로 갈수록 가늘고 흐려지며 금빛으로
-  const W = 512, H = 32, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+  const W = 512, H = 32, cv = document.createElement('canvas'), img = new ImageData(W, H), d = img.data; cv.width = W; cv.height = H;
   for (let x = 0; x < W; x++) {
     const u = x / W, along = Math.pow(1 - u, 1.6), half = H / 2 * (1 - 0.75 * u);
     for (let y = 0; y < H; y++) {
@@ -4128,8 +4181,7 @@ const SPIKE_IMG = (() => {   // 빛살 한 줄: 왼쪽 끝(가운데)이 가장 
       d[i] = 255; d[i + 1] = Math.round(250 - 40 * u); d[i + 2] = Math.round(235 - 110 * u); d[i + 3] = Math.round(255 * along * Math.exp(-v * v * 2.5));
     }
   }
-  g.putImageData(img, 0, 0);
-  return cv;
+  return art(cv, g => g.putImageData(img, 0, 0));
 })();
 const glowCtx = $('#glowfx').getContext('2d'), glows = [], glints = [];
 let glowDrawn = false;
@@ -4246,11 +4298,7 @@ function updateStarFlash() {
 const snowCtx = $('#snow').getContext('2d'), snowFrontCtx = $('#snow-front').getContext('2d');
 const snowRnd = (a, b) => a + Math.random() * (b - a);
 function snowSprite(size, c, stops) {   // 가운데가 가장 진하고 바깥으로 부드럽게 사라지는 둥근 눈송이(한 번 만들어 두고 크기만 바꿔 그림)
-  const cv = document.createElement('canvas'); cv.width = cv.height = size;
-  const g = cv.getContext('2d'), gr = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  for (const [o, a] of stops) gr.addColorStop(o, `rgba(${c >> 16 & 255},${c >> 8 & 255},${c & 255},${a})`);
-  g.fillStyle = gr; g.fillRect(0, 0, size, size);
-  return cv;
+  return radialSprite(size, stops.map(([o, a]) => [o, `rgba(${c >> 16 & 255},${c >> 8 & 255},${c & 255},${a})`]));
 }
 const SNOW_SOFT = snowSprite(32, PAL.snowFar, [[0, 1], [0.5, 0.6], [1, 0]]);                      // 먼 눈
 const SNOW_BOKEH = snowSprite(128, PAL.snowNear, [[0, 1], [0.45, 0.72], [0.8, 0.16], [1, 0]]);   // 가까운·앞쪽 눈(초점이 나간 원)
@@ -4487,7 +4535,7 @@ let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
   const ms = now - last, dt = Math.min(0.05, Math.max(0, ms / 1000)); last = now;
-  if ((window.__game && __game.paused) || settingsOpen) { Music.update(); renderer.render(scene, camera); return; }   // 설정 창이 열려 있거나 점검용 일시정지
+  if (gfxLost || (window.__game && __game.paused) || settingsOpen) { Music.update(); renderer.render(scene, camera); return; }   // 그래픽을 되살리는 중 · 설정 창이 열려 있음 · 점검용 일시정지
   watchFrame(ms);
   tick(dt);
 }
@@ -4588,8 +4636,7 @@ function fwClear() { fw.rockets.length = 0; fw.parts.length = 0; fw.flashes.leng
    - 두 겹이 서로 반대로 천천히 돌고, 줄기마다 밝기가 천천히 일렁임 → 겹치는 곳이 아른거림
    - 가운데는 넓은 후광 + 진한 후광, 숨 쉬듯 아주 조금 커졌다 작아짐 */
 function makeBeamSprite() {
-  const W = 512, H = 64, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'), img = g.createImageData(W, H), d = img.data;
+  const W = 512, H = 64, cv = document.createElement('canvas'), img = new ImageData(W, H), d = img.data; cv.width = W; cv.height = H;
   for (let x = 0; x < W; x++) {
     const along = Math.pow(1 - x / W, 1.7);           // 별에서 멀어질수록 흐려짐
     const spread = 0.3 + 0.7 * (x / W);               // 끝으로 갈수록 넓게 퍼짐
@@ -4599,15 +4646,10 @@ function makeBeamSprite() {
       d[i] = 255; d[i + 1] = 238; d[i + 2] = 196; d[i + 3] = Math.round(255 * along * Math.exp(-v * v * 2.2));
     }
   }
-  g.putImageData(img, 0, 0);
-  return cv;
+  return art(cv, g => g.putImageData(img, 0, 0));
 }
 function makeGlowSprite() {
-  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
-  const g = cv.getContext('2d'), gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2);
-  gr.addColorStop(0, 'rgba(255,246,222,1)'); gr.addColorStop(0.16, 'rgba(255,228,165,0.6)'); gr.addColorStop(0.42, 'rgba(255,206,122,0.18)'); gr.addColorStop(1, 'rgba(255,200,110,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, S, S);
-  return cv;
+  return radialSprite(256, [[0, 'rgba(255,246,222,1)'], [0.16, 'rgba(255,228,165,0.6)'], [0.42, 'rgba(255,206,122,0.18)'], [1, 'rgba(255,200,110,0)']]);
 }
 const BEAM_IMG = makeBeamSprite(), GLOW_IMG = makeGlowSprite();
 const BEAMS = [...Array(16)].map((_, i) => ({ layer: 0, a0: i / 16 * Math.PI * 2 + rr(-0.08, 0.08), len: rr(0.55, 1), wid: rr(0.6, 1.4), ph: rr(0, 6.28), sp: rr(0.5, 1.2) }))
@@ -4790,7 +4832,8 @@ const triviaList = () => [...(MODES[mode].trivia || []), ...TRIVIA];
 
 /* ---------------- 두 모드가 같이 쓰는 도구 ---------------- */
 const px3 = (x, y, z = 0) => { const k = PX_WORLD * (10 - z) / 10; return V3((x - 960) * k, (540 - y) * k, z); };   // 화면 px → 3D 좌표
-const skyCtx = $('#sky-dots').getContext('2d'), mapCtx = $('#map2d').getContext('2d');
+const skyDots = $('#sky-dots'), mapCtx = $('#map2d').getContext('2d');
+mapCtx.canvas.addEventListener('contextrestored', gfxBack);
 const turnEl = $('#sky-turn'), TURN_R = 1120;   // 북극성 둘레를 도는 별 자취(한 번 그려 두고 통째로 돌림)
 const part = (t, [a, b]) => clamp((t - a) / (b - a), 0, 1);
 const mapLine = (P, col, w, dash) => { const c = mapCtx; c.strokeStyle = col; c.lineWidth = w; c.lineCap = c.lineJoin = 'round'; c.setLineDash(dash || []); c.beginPath(); P.forEach((p, i) => i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)); c.stroke(); };
@@ -5004,13 +5047,13 @@ GOALS.north = (() => {
   function setup() {   // 이 모드를 처음 고를 때 그림을 그려 둠
     if (!built) {
       built = true;
-      skyTrails(turnEl, 560, 3, 0.44, 262);
-      skyLand($('#land').getContext('2d'), 11, 985, 120);
+      art(turnEl, (c, cv) => skyTrails(cv, 560, 3, 0.44, 262));
+      art($('#land'), c => skyLand(c, 11, 985, 120));
       const s = makeStar(4), m = MAT.star.clone(); m.color.set(0xf3f6ff); m.emissive.set(0x5a76b8); m.emissiveIntensity = 0.55; m.metalness = 0.1;   // 북극성: 하얀 별
       s.meshes.forEach(o => { o.material = m; }); s.spikes.forEach(o => { o.material = m; });
       pole = s; s.group.visible = false; g.add(s.group);
     }
-    skyCtx.clearRect(0, 0, 1920, 1080); skyMilky(skyCtx, 1500, 620, 620, 210, -0.7, 5, 0.8); skySoft(skyCtx, 260, 21, 960, 0.75);
+    art(skyDots, c => { skyMilky(c, 1500, 620, 620, 210, -0.7, 5, 0.8); skySoft(c, 260, 21, 960, 0.75); });
     goalUi.innerHTML = '<div class="gt" id="g-count"></div><div class="gt" id="g-w">카시오페이아<small>내가 채울 별 다섯 개</small></div><div class="gt" id="g-dip">북두칠성</div>'
       + '<div class="gt" id="g-p">만나는 점</div><div class="gt" id="g-one">1칸</div>' + [1, 2, 3, 4].map(k => `<div class="gt tk" id="g-t${k}">${k}</div>`).join('') + '<div class="gt" id="g-pole">북극성</div><div id="g-head"></div>';
   }
@@ -5090,6 +5133,7 @@ GOALS.north = (() => {
     result() { goalHead(null); moveTo(C.result, CONFIG.treeResultTime); },
     resultStep() {},
     shoot(x, y) { meteor(x, y, rr(0.9, 1.15)); },
+    redraw() { sketch = ''; },   // 그래픽을 되살린 뒤
     title(on) { if (on) { turn = 0; } else { tag('w', undefined, 0, false); tag('dip', undefined, 0, false); mapWipe(); sketch = ''; } G.onTitle = on; },
     beam: () => 0.55 + 0.6 * clamp(at.k / C.finale.k, 0, 1),
     halo: () => fin.found >= 0 ? P(FIND.pole) : null,
@@ -5222,7 +5266,7 @@ GOALS.kepler = (() => {
   }
   function setup() {
     build();
-    skyCtx.clearRect(0, 0, 1920, 1080); skySoft(skyCtx, 330, 33, 1080, 0.8);
+    art(skyDots, c => skySoft(c, 330, 33, 1080, 0.8));
     goalUi.innerHTML = '<div class="gt" id="g-count"></div><div id="g-head"></div><div id="g-list"></div>';
   }
   const seat = i => { const key = STAGES[i].key; return { key, inn: SLOT[key][0], out: SLOT[key][1] }; };
@@ -5257,6 +5301,7 @@ GOALS.kepler = (() => {
     const R = clamp(ORBIT_R.mars * at.S / PX_WORLD * 1.15, 240, 560); mapCtx.globalAlpha = lerp(0.5, 0.36, part(R, [240, 560])); mapCtx.drawImage(SUN_GLOW, x - R, at.y - R, 2 * R, 2 * R); mapCtx.globalAlpha = 1;
     if (aim > 0) { const s = seat(Math.min(4, run.stage)); mapRing({ x, y: at.y }, ORBIT_R[s.out] * at.S / PX_WORLD * 1.01, `rgba(242,193,78,${(0.95 * aim).toFixed(3)})`, 3.5, 12, spinOff); mapRing({ x, y: at.y }, ORBIT_R[s.inn] * at.S / PX_WORLD * 1.01, `rgba(242,193,78,${(0.8 * aim).toFixed(3)})`, 3.5, 12, -spinOff); }
   }
+  function titleSun() { mapCtx.globalAlpha = 0.4; mapCtx.drawImage(SUN_GLOW, 960 - 460, 575 - 460, 920, 920); mapCtx.globalAlpha = 1; }   // 타이틀의 태양 빛(한 번만 그림)
   const INNER = ['mars', 'dodeca', 'earth', 'icosa', 'venus', 'octa', 'mercury', 'sun'], OUTER = ['saturn', 'cube', 'jupiter', 'tetra', 'mars'];
   const G = {
     setup, clearTime: C.clearTime, more: 2.2,
@@ -5297,8 +5342,9 @@ GOALS.kepler = (() => {
     title(on) {
       if (T) { T.g.visible = on; if (on) { T.i = 1; T.t = 0; T.go = 0; T.frames.forEach((f, k) => { f.visible = k === T.i; f.scale.setScalar(1); setThick(f.tubes, C.title.thick); f.glass.material.opacity = 0.05; }); keplerLabel(T.i); } }
       mapWipe(); sketch = '';
-      if (on) { mapCtx.globalAlpha = 0.4; mapCtx.drawImage(SUN_GLOW, 960 - 460, 575 - 460, 920, 920); mapCtx.globalAlpha = 1; }
+      if (on) titleSun();
     },
+    redraw() { sketch = ''; if (T && T.g.visible) { mapWipe(); titleSun(); } },   // 그래픽을 되살린 뒤
     titleStep(dt) {   // 별은 천천히 돌고, 별을 감싼 뼈대가 몇 초마다 다음 정다면체로
       const D = CONFIG.title; T.t += dt; T.k += dt;
       titleStars[titleCar.i].group.rotateOnWorldAxis(UP, dt * D.spin);
