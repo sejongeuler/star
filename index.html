@@ -414,7 +414,7 @@
   #snd { transition: transform .08s, opacity .3s; }
   #snd.hide:not(.peek) { opacity: 0; }
 
-  /* F2 진행 요원 설정 창: 각진 사각형, 고른 줄은 금색 막대 */
+  /* 설정 창([설정] 버튼 · F2): 각진 사각형, 고른 줄은 금색 막대 */
   #settings { display: none; background: rgba(3,7,18,.62); }
   #settings.on { display: block; }
   .set-panel { position: absolute; left: 960px; top: 540px; width: 1760px; transform: translate(-50%, -50%); background: #0e1830; border: 2px solid #33456e;
@@ -519,18 +519,16 @@
   #g-list .it.f { font-size: 35px; font-weight: 800; letter-spacing: -.02em; }
   #g-list .it.f i { width: 21px; height: 21px; margin: 0 3px; border-radius: 0; border: 4.5px solid currentColor; }
 
-  /* 처음 화면 오른쪽 아래: [모드 변경] [소리 변경] 두 개만. 고르기는 아래 창(#pick) 안에서 */
+  /* 처음 화면 오른쪽 아래: [모드 변경] [설정] 두 개만 */
   #title .t-btns { right: 40px; bottom: 32px; display: flex; gap: 14px; }
   .t-b { display: flex; align-items: center; gap: 10px; height: 60px; padding: 0 22px 0 17px; border: 2px solid rgba(255,255,255,.28); background: rgba(4,8,18,.34); color: rgba(255,255,255,.9); font-weight: 700; font-size: 24px; letter-spacing: -.01em; white-space: nowrap; }
   .t-b svg { display: block; flex: none; }
-  .t-b .x, #t-sound.off .w { display: none; }
-  #t-sound.off .x { display: inline; }
-  #t-sound.off { color: rgba(255,255,255,.55); }
-  #title.nopick .t-btns { display: none; }
+  #title.nopick #t-mode { display: none; }
+  html[data-scene=title] #snd { bottom: 108px; }   /* M 키로 소리를 바꿀 때 잠깐 보이는 표시: 두 버튼 위에 */
   #title.go .t-btns { opacity: 0; transition: opacity .25s; }
   .t-b.hit { transform: scale(.96); filter: brightness(1.2); }
 
-  /* 고르기 창: 설정 창과 같은 각진 남색 판. 고른 것은 금색 테두리 */
+  /* 모드 창: 설정 창과 같은 각진 남색 판. 고른 것은 금색 테두리 */
   #pick { background: rgba(3,7,18,.74); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .16s, visibility 0s .16s; font-family: var(--sans); color: #fff; }
   #pick.on { opacity: 1; visibility: visible; transition: opacity .16s; }
   html.picking #title.on, html.picking #goal-ui { opacity: 0; transition: opacity .16s; }   /* 창이 떠 있는 동안 뒤의 글씨는 숨김 */
@@ -541,7 +539,6 @@
   .pk-head span { flex: 1; padding-top: 13px; font-size: 25px; letter-spacing: -.01em; color: var(--t2); }
   .pk-x { display: flex; align-items: center; height: 64px; padding: 0 30px; border: 2px solid #3b4f7d; font-weight: 800; font-size: 26px; color: var(--t2); }
   .pk-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-  .pk-row.two { grid-template-columns: 1fr 1fr; margin-top: 24px; }
   .pc { background: #17243f; }
   .pc::before { content: ''; position: absolute; inset: 0; z-index: 1; border: 2px solid #33456e; pointer-events: none; }
   .pc.on { background: #2a2a33; }
@@ -557,17 +554,21 @@
   .pc[data-mode=north] img { background: #14305f; } .pc[data-mode=tree] img { background: #0d2a1e; } .pc[data-mode=kepler] img { background: #241a50; }
   .pc .now { display: none; position: absolute; left: 0; top: 0; z-index: 2; padding: 8px 18px 9px; background: var(--gold); color: var(--on-gold); font-style: normal; font-weight: 800; font-size: 22px; letter-spacing: -.01em; }
   .pc.on .now { display: block; }
-  .pc.song { display: flex; align-items: center; gap: 22px; height: 156px; padding: 0 26px; }
-  .pc.song svg { flex: none; display: block; }
-  .pc.song em { display: none; margin-left: 12px; padding: 3px 10px 4px; border: 2px solid currentColor; font-style: normal; font-size: 19px; letter-spacing: 0; vertical-align: 5px; color: var(--gold-l); }
-  .pc.song.home em { display: inline-block; }
-  .pk-row.two .pc.song { height: 116px; color: var(--t1); }
-  .pk-row.two .pc.song b { font-size: 29px; } .pk-row.two .pc.song span { margin-top: 2px; }
-  .eq { display: none; position: absolute; right: 24px; bottom: 24px; height: 26px; gap: 4px; }   /* 지금 나오는 곡: 오르내리는 막대 */
-  .pc.on .eq { display: flex; }
-  .eq i { width: 5px; height: 26px; background: var(--gold); transform-origin: 50% 100%; animation: eq .5s ease-in-out infinite alternate; }
-  .eq i:nth-child(2) { animation-duration: .37s; } .eq i:nth-child(3) { animation-duration: .62s; } .eq i:nth-child(4) { animation-duration: .44s; }
-  @keyframes eq { from { transform: scaleY(.22); } to { transform: scaleY(1); } }
+
+  /* 설정 창: 묶음 이름 · 켬·끔 스위치 · 조준하면 밝아지는 버튼 */
+  .set-sec { font-family: var(--sans); font-weight: 800; font-size: 22px; letter-spacing: -.01em; color: var(--gold); padding: 6px 0 8px; }
+  .set-row + .set-sec { margin-top: 18px; }
+  .set-name em { font-style: normal; }
+  .set-row.mute .set-name, .set-row.mute .set-val { opacity: .5; }
+  .set-sw { position: relative; display: flex; align-items: center; justify-content: flex-end; width: 136px; height: 52px; padding: 0 20px; border: 2px solid #3b4f7d; font-family: var(--sans); font-weight: 800; font-size: 25px; color: var(--t3); }
+  .set-sw i { position: absolute; left: 4px; top: 4px; bottom: 4px; width: 52px; background: #566a99; }
+  .set-sw.on { justify-content: flex-start; border-color: var(--gold); background: rgba(242,193,78,.14); color: var(--gold); }
+  .set-sw.on i { left: auto; right: 4px; background: var(--gold); }
+  .set-b.aim:not(.off), .set-sw.aim { border-color: var(--gold-l); box-shadow: 0 0 0 2px rgba(255,223,138,.55); }
+  .set-b.aim:not(.off):not(.warn):not(.done) { background: rgba(242,193,78,.18); color: #fff; }
+  .set-foot .tip { display: none; }
+  html.touch .set-foot .keys, html.touch .set-foot .f2 { display: none; }
+
   /* 모드를 바꾸는 동안 잠깐 덮는 막 */
   #veil { background: #050a18; opacity: 0; pointer-events: none; }
   /* 그래픽이 끊겨 되살리는 동안의 안내: 금방 돌아오면 안 보이고, 0.8초가 넘을 때만 */
@@ -683,8 +684,19 @@
   html.small .pk-x { height: 96px; padding: 0 44px; font-size: 42px; }
   html.small .pc b { font-size: 52px; } html.small .pc span { font-size: 35px; }
   html.small .pc.mode img { height: 380px; } html.small .pc .now { font-size: 34px; padding: 10px 24px 12px; }
-  html.small .pc.song { height: 220px; } html.small .pc.song svg { width: 116px; height: 116px; } html.small .pk-row.two .pc.song svg { width: 80px; height: 80px; } html.small .pc.song em { font-size: 28px; vertical-align: 8px; }
-  html.small .pk-row.two .pc.song { height: 170px; } html.small .pk-row.two .pc.song b { font-size: 46px; }
+  html.small[data-scene=title] #snd { bottom: 130px; }
+  /* 휴대폰 설정 창: 화면 가득, 글씨와 버튼을 크게. 설명은 고른 줄 것만 맨 아래에 */
+  html.small .set-panel { width: 1920px; height: 1080px; padding: 18px 44px 0; border: 0; display: flex; flex-direction: column; }
+  html.small .set-head { margin-bottom: 0; }
+  html.small .set-t { font-size: 64px; margin: 0; }
+  html.small .set-cols { column-gap: 56px; }
+  html.small .set-sec { font-size: 34px; padding: 2px 0 6px; } html.small .set-row + .set-sec { margin-top: 10px; }
+  html.small .set-row { height: 118px; padding: 0 4px 0 22px; }
+  html.small .set-name { font-size: 44px; letter-spacing: -.03em; line-height: 1.15; } html.small .set-name em, html.small .set-help { display: none; }
+  html.small .set-b { height: 94px; padding: 0 34px; font-size: 40px; } html.small .set-b.pm { min-width: 116px; padding: 0; font-size: 54px; }
+  html.small .set-val { width: 190px; font-size: 50px; } html.small .set-val.txt { width: 306px; font-size: 42px; } html.small .set-val small { font-size: 26px; }
+  html.small .set-sw { width: 216px; height: 94px; padding: 0 34px; font-size: 44px; } html.small .set-sw i { width: 88px; }
+  html.small .set-foot { flex: 1; align-items: center; margin: 0; font-size: 36px; } html.small .set-foot .tip { display: block; color: var(--t2); font-weight: 700; } html.small .set-foot .keys, html.small .set-foot .note { display: none; }
   html.small .gt { font-size: 42px; } html.small .gt small { font-size: 33px; }
   html.small[data-theme=kepler] #g-count { font-size: 38px; } html.small[data-theme=kepler] #g-count small { display: none; }
   html.small #g-w, html.small #g-dip, html.small #g-p, html.small #g-one { font-size: 38px; }
@@ -758,7 +770,7 @@
     <div id="bonus-ui" class="layer"></div>
     <div id="clear-card" class="card"></div>
     <div id="bonus-card" class="card"></div>
-    <div id="demo-tag">시연 중 · 총을 쏘면 처음 화면으로 가요</div>
+    <div id="demo-tag">시연 중 · 한 번 쏘면 처음 화면으로 가요</div>
     <div id="fin-tag">하늘을 쏘면 불꽃이 터져요!</div>
   </div>
 
@@ -774,10 +786,10 @@
     <div class="ab tdots" id="t-dots"><i></i><i></i><i></i><i></i><i></i></div>
     <div class="ab ring" id="t-ring"><div class="pulse"><svg id="t-ring-svg"></svg></div></div>
     <div class="ab cta" id="t-cta">별을 쏘면 시작해요</div>
-    <!-- 쏘거나 누르면 고르기 창(#pick)이 뜸 -->
+    <!-- 쏘거나 누르면 모드 창(#pick)과 설정 창(#settings)이 뜸 -->
     <div class="ab t-btns">
       <div class="t-b shoot glowbtn" id="t-mode" data-act="pick" data-pick="mode"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h15.5M15.5 4l4 4-4 4M20 16.5H4.5M8.5 12.5l-4 4 4 4"/></svg>모드 변경</div>
-      <div class="t-b shoot glowbtn" id="t-sound" data-act="pick" data-pick="sound"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M3.5 9h4l5-4.2v14.4l-5-4.2h-4z" fill="currentColor"/><g class="w" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15.6 9.4a3.6 3.6 0 0 1 0 5.2"/><path d="M18.2 6.8a7.3 7.3 0 0 1 0 10.4"/></g><g class="x" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg>소리 변경</div>
+      <div class="t-b shoot glowbtn" id="t-set" data-act="settings"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10.0 4.8L10.2 1.7L13.8 1.7L14.0 4.8L15.7 5.5L18.0 3.5L20.5 6.0L18.5 8.3L19.2 10.0L22.3 10.2L22.3 13.8L19.2 14.0L18.5 15.7L20.5 18.0L18.0 20.5L15.7 18.5L14.0 19.2L13.8 22.3L10.2 22.3L10.0 19.2L8.3 18.5L6.0 20.5L3.5 18.0L5.5 15.7L4.8 14.0L1.7 13.8L1.7 10.2L4.8 10.0L5.5 8.3L3.5 6.0L6.0 3.5L8.3 5.5z"/><circle cx="12" cy="12" r="3.1"/></svg>설정</div>
     </div>
   </div>
 
@@ -801,7 +813,7 @@
           <div class="btn shoot ink glowbtn" data-act="again">다시 하기</div>
           <div class="btn shoot line glowbtn" data-act="title">처음으로</div>
         </div>
-        <div class="res-hint">버튼도 총으로 쏴서 골라요</div>
+        <div class="res-hint">버튼도 쏴서 골라요</div>
       </div>
       <div class="res-hof">
         <div class="hof-head"><span class="hof-t">오늘의 명예의 전당</span><span class="hof-n" id="hof-n"></span></div>
@@ -816,11 +828,11 @@
   <!-- 이름 입력(진행 요원 키보드). 보이지 않는 입력칸 — 한글 입력기가 동작하도록 진짜 input을 씀 -->
   <input id="name-in" type="text" autocomplete="off" spellcheck="false" maxlength="20" tabindex="-1">
 
-  <div id="snd"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M3.5 9h4l5-4.2v14.4l-5-4.2h-4z" fill="currentColor"/>
+  <div id="snd" class="hide"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M3.5 9h4l5-4.2v14.4l-5-4.2h-4z" fill="currentColor"/>
     <g class="w" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15.6 9.4a3.6 3.6 0 0 1 0 5.2"/><path d="M18.2 6.8a7.3 7.3 0 0 1 0 10.4"/></g>
     <g class="x" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg><span id="snd-t">소리 켬</span></div>
 
-  <!-- 처음 화면의 [모드 변경] [소리 변경]을 쏘거나 누르면 뜨는 창. 그림은 게임의 마지막 장면 -->
+  <!-- 처음 화면의 [모드 변경]을 쏘거나 누르면 뜨는 창. 그림은 게임의 마지막 장면 -->
   <div id="pick" class="layer">
     <div class="pk-box" id="pk-mode">
       <div class="pk-head"><b>모드 변경</b><span>고르면 바로 바뀌어요</span><div class="pk-x shoot glowbtn" data-act="pickClose">닫기</div></div>
@@ -830,21 +842,9 @@
       <div class="pc mode shoot glowbtn" data-act="mode" data-mode="kepler"><img src="data:image/webp;base64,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" alt=""><i class="now">지금 모드</i><div class="tx"><b>케플러의 우주</b><span>행성 사이에 정다면체를 끼워요</span></div></div>
       </div>
     </div>
-    <div class="pk-box" id="pk-sound">
-      <div class="pk-head"><b>소리 변경</b><span>고르면 바로 들려요</span><div class="pk-x shoot glowbtn" data-act="pickClose">닫기</div></div>
-      <div class="pk-row">
-      <div class="pc song shoot glowbtn" data-act="song" data-song="box"><svg width="88" height="88" viewBox="0 0 48 48"><path d="M22 2.5l2.7 6 6.5.7-4.9 4.3 1.5 6.4-5.8-3.4-5.8 3.4 1.5-6.4-4.9-4.3 6.5-.7z" fill="#ffdf8a"/><g fill="none" stroke="#9fd8ff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 27h30v16H7z"/><path d="M13 35h18" stroke-dasharray=".1 4.5"/><path d="M37 37h5.5v-8"/></g><circle cx="42.5" cy="26.6" r="2.7" fill="#ffdf8a"/></svg><div><b>별빛 오르골<em>기본</em></b><span>잔잔하고 포근한 곡</span></div><div class="eq"><i></i><i></i><i></i><i></i></div></div>
-      <div class="pc song shoot glowbtn" data-act="song" data-song="xylo"><svg width="88" height="88" viewBox="0 0 48 48"><rect x="1" y="10" width="7" height="36" fill="#e5484d"/><rect x="10" y="13" width="7" height="30" fill="#f2c14e"/><rect x="19" y="16" width="7" height="24" fill="#2fae74"/><rect x="28" y="19" width="7" height="18" fill="#5aa9e6"/><rect x="37" y="22" width="7" height="12" fill="#9b7be0"/><path d="M46 3L34.5 15.5" stroke="#f4f1e8" stroke-width="2.4" stroke-linecap="round"/><circle cx="33" cy="17" r="4" fill="#f4f1e8"/></svg><div><b>통통 실로폰<em>기본</em></b><span>통통 튀는 신나는 곡</span></div><div class="eq"><i></i><i></i><i></i><i></i></div></div>
-      <div class="pc song shoot glowbtn" data-act="song" data-song="chip"><svg width="80" height="80" viewBox="0 0 13 13" shape-rendering="crispEdges" style="margin:0 4px"><path d="M6 0h1v1h-1zM6 1h1v1h-1zM5 2h3v1h-3zM5 3h3v1h-3zM4 4h5v1h-5zM0 5h13v1h-13zM1 6h11v1h-11zM2 7h9v1h-9zM3 8h7v1h-7zM3 9h7v1h-7zM2 10h4v1h-4zM7 10h4v1h-4zM2 11h3v1h-3zM8 11h3v1h-3zM1 12h2v1h-2zM10 12h2v1h-2z" fill="#7fe0b0"/></svg><div><b>픽셀 사격장<em>기본</em></b><span>옛날 오락실 같은 곡</span></div><div class="eq"><i></i><i></i><i></i><i></i></div></div>
-      </div>
-      <div class="pk-row two">
-      <div class="pc song shoot glowbtn" data-act="song" data-song="off"><svg width="54" height="54" viewBox="0 0 24 24"><path d="M9 17.5V5.4l10-2.2v12.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.6" cy="17.6" r="2.7" fill="currentColor"/><circle cx="16.6" cy="15.4" r="2.7" fill="currentColor"/><path d="M3.2 2.8l18 18" stroke="#17243f" stroke-width="5"/><path d="M3.2 2.8l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><div><b>음악 끄기</b><span>효과음은 그대로 나와요</span></div></div>
-      <div class="pc song shoot glowbtn" data-act="song" data-song="mute"><svg width="58" height="58" viewBox="0 0 24 24"><path d="M3.5 9h4l5-4.2v14.4l-5-4.2h-4z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M16 9.5l5 5M21 9.5l-5 5"/></g></svg><div><b>소리 모두 끄기</b><span>아무 소리도 안 나요</span></div></div>
-      </div>
-    </div>
   </div>
 
-  <!-- F2 진행 요원 설정 창(열려 있는 동안 게임은 멈춤) -->
+  <!-- 설정 창(처음 화면의 [설정] · F2). 열려 있는 동안 게임은 멈춤 -->
   <div id="settings" class="layer"><div class="set-panel" id="set-panel"></div></div>
 
   <div id="veil" class="layer"></div>   <!-- 모드를 바꾸는 동안 잠깐 덮는 막 -->
@@ -1142,7 +1142,7 @@ const CONFIG = {
   // 타이틀 자동 시연: 아무도 쏘지 않고 idle초가 지나면 컴퓨터가 앞 단계를 플레이해 보여 줌(소리 없음, 기록 안 남음)
   demo: { idle: 20, stages: 2, aimSpeed: 9, shotGap: 0.5 },
 
-  // 모드: first = 새로 열 때 처음 나오는 모드(주소 뒤에 ?mode=tree를 붙이면 그 모드로 열림), pick = 처음 화면의 [모드 변경] [소리 변경] 버튼(1 = 보임, 0 = 숨김 — F2 설정 창)
+  // 모드: first = 새로 열 때 처음 나오는 모드(주소 뒤에 ?mode=tree를 붙이면 그 모드로 열림), pick = 처음 화면의 [모드 변경] 버튼(1 = 보임, 0 = 숨김: 한 모드로만 쓸 때)
   mode: { first: 'north', pick: 1 },
   // 북극성 모드(px는 1920×1080 화면 기준). gx·gy = 카시오페이아 가운데 별의 자리, k = 하늘 1도의 길이(px), rot = 하늘을 돌린 각(도, 시계 반대로)
   north: {
@@ -1179,7 +1179,7 @@ const CONFIG = {
     toggleIn: ['title', 'result'],   // '소리' 버튼을 총으로 쏴서 끌 수 있는 화면(게임 중 오발로 부스 소리가 꺼지지 않게). 진행 요원 M 키는 언제나
   },
 
-  // F2 진행 요원 설정 창에서 바꿀 수 있는 값의 범위와 한 번에 바뀌는 크기.
+  // 설정 창에서 바꿀 수 있는 값의 범위와 한 번에 바뀌는 크기.
   // 기본값은 위의 aimAssistPx · rotMul · timePerFace · sound.volume. 바꾼 값은 localStorage 'tts.settings'에 저장
   settings: {
     aimAssistPx: { min: 0, max: 150, step: 10 },
@@ -1189,7 +1189,7 @@ const CONFIG = {
     newRules:    { min: 0, max: 1, step: 1 },
     netMap:      { min: 0, max: 1, step: 1 },
     music:       { min: 0, max: 1, step: 0.1 },
-    pick:        { min: 0, max: 1, step: 1 },
+    idle: 60,               // 처음 화면에서 설정 창을 열어 둔 채 이 시간(초) 동안 아무것도 안 누르면 저절로 닫힘
     confirmTime: 3,         // 명예의 전당 초기화: 이 시간(초) 안에 한 번 더 눌러야 지워짐
   },
 
@@ -2536,7 +2536,6 @@ function card(id, html) {
 for (const id of ['#clear-card', '#bonus-card']) $(id).addEventListener('transitionend', e => { if (e.target === e.currentTarget && !e.target.classList.contains('on')) e.target.innerHTML = ''; });
 
 function goTitle() {
-  if (wantMode && wantMode !== mode) setMode(wantMode);   // 게임 중에 설정 창에서 고른 모드
   resetRun();
   goal().hide();
   showHud(false); hideCards();
@@ -4091,7 +4090,7 @@ function updateTitle(dt) {
   const cur = titleStars[titleCar.i], ni = (titleCar.i + 1) % n, nxt = titleStars[ni];
   titleCar.t += dt;
   $('#title').classList.toggle('aim', !pickOpen && Math.hypot(pointer.x - 960, pointer.y - (540 + C.starDownPx)) <= C.hoverPx);
-  aimButtons();   // [모드 변경] [소리 변경]과 고르기 창
+  aimButtons();   // [모드 변경] [설정]과 모드 창
   if (goal().titleStep) { goal().titleStep(dt); return; }   // 케플러: 별은 그대로, 둘레의 뼈대가 차례로
   const k = clamp((titleCar.t - (C.cycle - C.swap)) / C.swap, 0, 1);   // 바뀌는 중(0~1)
   cur.group.rotateOnWorldAxis(UP, dt * C.spin * (1 + C.swapSpin * k));
@@ -4161,7 +4160,6 @@ function aimButtons() {   // 타이틀·결과 화면: 조준선이 버튼 위�
 }
 function pressButton(el) {
   if (el.dataset.act === 'name') { namePadWant = true; sfx('button'); return; }   // 손가락을 떼면(click) 이름 쓰기 창이 뜸
-  if (el.dataset.act === 'song') { Music.choose(el.dataset.song); sfx('button'); el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 140); return; }   // 소리 창: 바로 들리고 창은 그대로
   if (busy) return;
   busy = true;
   el.classList.add('hit');
@@ -4175,18 +4173,19 @@ function pressButton(el) {
     else if (act === 'mode') chooseMode(el.dataset.mode);
     else if (act === 'pick') openPick(el.dataset.pick);
     else if (act === 'pickClose') closePick();
+    else if (act === 'settings') openSettings();
   }, 160);
 }
 
 /* ---------------- 효과음 켜기/끄기 (오른쪽 아래 버튼을 쏘거나, 진행 요원은 M 키) ---------------- */
-// 숨기는 때: 처음 화면([소리 변경] 버튼이 있음) · 게임 중(쏴도 안 눌리는 버튼. 터치 기기는 늘 눌림)
-function sndHidden() { return state === 'title' || state === 'titleGo' ? !!CONFIG.mode.pick : !TOUCH && !CONFIG.sound.toggleIn.includes(state); }
+// 숨기는 때: 처음 화면([설정]에서 켜고 끔) · 게임 중(쏴도 안 눌리는 버튼. 터치 기기는 늘 눌림)
+function sndHidden() { return state === 'title' || state === 'titleGo' || (!TOUCH && !CONFIG.sound.toggleIn.includes(state)); }
 function renderSound() { $('#snd').classList.toggle('hide', sndHidden()); $('#snd').classList.toggle('off', !SFX.on); $('#snd-t').textContent = SFX.on ? '소리 켬' : '소리 끔'; }
 function soundToggleAt(x, y) { return hitEl($('#snd'), x, y, CONFIG.sound.togglePadPx); }
 function toggleSound() {
-  SFX.setOn(!SFX.on); renderSound(); Music.render();
+  SFX.setOn(!SFX.on); renderSound();
   const el = $('#snd'); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit');
-  el.classList.toggle('peek', state !== 'title'); clearTimeout(toggleSound.timer);   // 게임 중에 M 키로 바꿔도 잠깐 보이게
+  el.classList.add('peek'); clearTimeout(toggleSound.timer);   // 게임 중에 M 키로 바꿔도 잠깐 보이게
   toggleSound.timer = setTimeout(() => el.classList.remove('peek'), 1400);
   setTimeout(() => el.classList.remove('hit'), 120);
   sfx('button');   // 켰을 때만 들림
@@ -4582,6 +4581,7 @@ let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
   const ms = now - last, dt = Math.min(0.05, Math.max(0, ms / 1000)); last = now;
+  if (settingsOpen && !gfxLost) { updateGlowFx(dt); aimSettings(); }   // 버튼에서 터진 빛이 창 위에 멈춰 있지 않게 마저 그림
   if (gfxLost || (window.__game && __game.paused) || settingsOpen) { Music.update(); renderer.render(scene, camera); return; }   // 그래픽을 되살리는 중 · 설정 창이 열려 있음 · 점검용 일시정지
   watchFrame(ms);
   tick(dt);
@@ -4873,7 +4873,7 @@ const MODES = {
     ],
   },
 };
-let mode = 'tree', wantMode = null;   // wantMode = 게임 중에 설정 창에서 고른 모드(타이틀로 돌아갈 때 바뀜)
+let mode = 'tree';
 const goal = () => GOALS[mode];
 const triviaList = () => [...(MODES[mode].trivia || []), ...TRIVIA];
 
@@ -5425,24 +5425,24 @@ GOALS.kepler = (() => {
   return G;
 })();
 
-/* ---------------- 고른 모드와 곡 이어 가기 ----------------
-   창을 새로 열면 늘 처음 모드(CONFIG.mode.first)와 그 모드의 기본 곡으로 시작. 새로고침할 때만 보던 모드와 곡이 이어짐(그래픽이 끊겨 스스로 새로 열 때도) */
+/* ---------------- 고른 모드 이어 가기 ----------------
+   창을 새로 열면 늘 처음 모드(CONFIG.mode.first)로 시작. 새로고침할 때만 보던 모드가 이어짐(그래픽이 끊겨 스스로 새로 열 때도) */
 const KEEP = (() => {
   let again = false;
   try { const n = performance.getEntriesByType('navigation')[0]; again = n ? n.type === 'reload' : performance.navigation.type === 1; } catch (e) { }
-  if (!again) try { sessionStorage.removeItem('tts.mode'); sessionStorage.removeItem('tts.music'); } catch (e) { }
+  if (!again) try { sessionStorage.removeItem('tts.mode'); } catch (e) { }
   return { get(k) { try { return again ? sessionStorage.getItem(k) : null; } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* 저장소가 막혀도 그대로 */ } } };
 })();
 
 /* ---------------- 배경음악 고르기 ----------------
-   모드마다 어울리는 곡이 정해져 있고(MODES의 song), 다른 곡을 고르면 그 모드에서 이어짐. '끔'은 세 모드에 함께.
+   모드마다 어울리는 곡이 정해져 있고(MODES의 song), 설정 창에서 다른 곡을 고르면 그 모드에서 기억함. '끔'은 세 모드에 함께.
    장면에 맞춰: 타이틀·결과는 작게, 피버 타임이면 악기가 더해지고, 마지막 5초는 빨라짐. 큰 효과음이 날 때는 잠깐 작아짐.
    한동안 아무도 안 쏘면(자동 시연) 조용해졌다가, 다시 쏘면 나옴 */
 const SONG_NAME = { box: '별빛 오르골', xylo: '통통 실로폰', chip: '픽셀 사격장' };
 const Music = (() => {
-  const KEY = 'tts.music', IDS = Object.keys(SONG_NAME), sel = { on: 1, song: {} };
-  try { const v = JSON.parse(KEEP.get(KEY) || '{}'); if (v.on === 0) sel.on = 0; for (const m of Object.keys(MODES)) if (v.song && IDS.includes(v.song[m])) sel.song[m] = v.song[m]; } catch (e) { /* 저장소가 막혀도 기본값으로 */ }
-  const save = () => KEEP.set(KEY, JSON.stringify(sel));
+  const KEY = 'tts.song', IDS = Object.keys(SONG_NAME), sel = { on: 1, song: {} };
+  try { const v = JSON.parse(localStorage.getItem(KEY) || '{}'); if (v.on === 0) sel.on = 0; for (const m of Object.keys(MODES)) if (v.song && IDS.includes(v.song[m])) sel.song[m] = v.song[m]; } catch (e) { /* 저장소가 막혀도 기본값으로 */ }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(sel)); } catch (e) { } };
   const song = () => sel.song[mode] || MODES[mode].song;
   const DUCK = { lastHit: [0.4, 0.5], transform: [0.5, 1.1], finale: [0.3, 2.2], found: [0.35, 1.8], perfect: [0.55, 1], set: [0.55, 0.9], oneLine: [0.6, 0.8] };   // 큰 효과음: [줄이는 크기, 시간(초)]
   let P = null, cur = null, level = -1, resting = false;
@@ -5460,23 +5460,14 @@ const Music = (() => {
   function step(dir = 1) {   // 다음(이전) 곡: 이 모드에 어울리는 곡 → 나머지 두 곡 → 끔 → …
     const home = MODES[mode].song, L = [home, ...IDS.filter(x => x !== home), 'off'], i = sel.on ? L.indexOf(song()) : 3, n = L[(i + dir + 4) % 4];
     if (n === 'off') sel.on = 0; else { sel.on = 1; sel.song[mode] = n; if (!SFX.on) { SFX.setOn(true); renderSound(); } }   // 소리를 꺼 둔 채 곡을 고르면 소리도 켬
-    resting = false; save(); render(); update();
-  }
-  function choose(k) {   // 소리 창에서 고름: 곡 이름 · off(음악만 끔) · mute(모두 끔). 소리를 꺼 둔 채 곡을 고르면 소리도 켬
-    SFX.setOn(k !== 'mute');
-    if (k === 'off') sel.on = 0; else if (k !== 'mute') { sel.on = 1; sel.song[mode] = k; }
-    resting = false; save(); renderSound(); render(); update();
+    resting = false; save(); update();
   }
   const label = () => sel.on ? SONG_NAME[song()] : '음악 끔';
-  function render() {   // 처음 화면의 [소리 변경] 버튼과 소리 창
-    const now = !SFX.on ? 'mute' : sel.on ? song() : 'off';
-    $('#t-sound').classList.toggle('off', !SFX.on);
-    for (const e of document.querySelectorAll('#pk-sound .pc')) { e.classList.toggle('on', e.dataset.song === now); e.classList.toggle('home', e.dataset.song === MODES[mode].song); }   // home = 이 모드의 기본 곡
-  }
+  const base = () => { const h = MODES[mode].song; return sel.on && song() === h ? '이 모드의 기본 곡' : '기본 ' + SONG_NAME[h]; };
   function hear(name) { const d = DUCK[name]; if (d && P && cur) P.duck(...d); }
   // 음을 미리 만들어 둠: 쉬는 틈에 하나씩(한 음 5ms 안쪽). 게임이 시작된 뒤 만드느라 멈칫하지 않게
   function bakeLoop() { let more = false; try { const c = SFX.prepare(); more = !!c && !!sel.on && SFX.on && !document.hidden && BGM.bake(c, song()); } catch (e) { return; } setTimeout(bakeLoop, more ? (state === 'title' ? 40 : 160) : 1500); }
-  return { update, step, choose, label, render, hear, bakeLoop, rest(v) { resting = v; }, reset() { sel.on = 1; sel.song = {}; save(); render(); }, get id() { return cur; }, get player() { return P; }, get sel() { return sel; } };
+  return { update, step, label, base, hear, bakeLoop, rest(v) { resting = v; }, reset() { sel.on = 1; sel.song = {}; save(); update(); }, get id() { return cur; }, get player() { return P; }, get sel() { return sel; } };
 })();
 
 /* ---------------- 모드 바꾸기 ---------------- */
@@ -5484,7 +5475,7 @@ const MODE_KEY = 'tts.mode';
 function setMode(m, save = true) {
   if (!MODES[m]) m = CONFIG.mode.first;
   if (m !== mode) { goal().title(false); goal().hide(); }
-  mode = m; wantMode = null;
+  mode = m;
   const M = MODES[m];
   document.documentElement.dataset.theme = m;   // 색·배경은 CSS(html[data-theme])
   $('#title .kicker').textContent = M.kicker; $('#title .ttl').textContent = M.name; $('#title .sub').textContent = M.sub;
@@ -5500,8 +5491,8 @@ function firstMode() {   // 처음 켤 때: (새로고침이면) 보던 모드 �
   if (!MODES[m]) try { m = new URLSearchParams(location.search).get('mode'); } catch (e) { }
   return MODES[m] ? m : CONFIG.mode.first;
 }
-/* 처음 화면의 고르기 창: 메인을 깔끔하게 두려고 고르기는 모두 이 안에. 닫기·창 밖을 쏘거나 Esc로 닫고, 한동안 아무도 안 쏘면 저절로 닫힘 */
-let pickOpen = null, pickAt = 0;   // 열린 창: 'mode' · 'sound' · null
+/* 처음 화면의 [모드 변경] 창: 닫기·창 밖을 쏘거나 Esc로 닫고, 한동안 아무도 안 쏘면 저절로 닫힘 */
+let pickOpen = null, pickAt = 0;   // 열린 창: 'mode' · null
 function openPick(k) {
   pickOpen = k; pickAt = gameTime; renderPicks();
   for (const e of document.querySelectorAll('.pk-box')) e.classList.toggle('on', e.id === 'pk-' + k);
@@ -5514,18 +5505,17 @@ function chooseMode(m) {   // 모드 창에서 고름: 화면을 잠깐 어둡�
   $('#veil').animate([{ opacity: 0 }, { opacity: 1, offset: 0.36 }, { opacity: 1, offset: 0.52 }, { opacity: 0 }], { duration: 720, easing: 'ease-in-out' });
   setTimeout(() => { busy = false; setMode(m); goTitle(); setBg('title', true); sfx('stageStart'); }, 300);
 }
-function renderPicks() {   // 처음 화면의 두 버튼과 고르기 창을 지금 상태에 맞춤
+function renderPicks() {   // 처음 화면의 버튼과 모드 창을 지금 상태에 맞춤
   $('#title').classList.toggle('nopick', !CONFIG.mode.pick);
   for (const e of document.querySelectorAll('#pk-mode .pc')) e.classList.toggle('on', e.dataset.mode === mode);
-  renderSound(); Music.render();
 }
 
 /* =====================================================================
-   F2 진행 요원 설정 창 — 키보드(↑↓ 고르기 · ←→ 바꾸기 · Enter 실행 · F2/Esc 닫기)나 총(마우스)으로 조작
-   바꾼 값은 바로 적용되고 localStorage 'tts.settings'에 저장. 열려 있는 동안 게임은 멈춤
+   설정 창 — 처음 화면의 [설정] 버튼이나 F2(게임 중에도). 쏘거나 눌러서, 또는 키보드(↑↓ 고르기 · ←→ 바꾸기 · Enter 누르기 · Esc 닫기)로
+   바꾼 값은 바로 적용되고 저장됨(localStorage: 'tts.settings', 소리 켬·끔 'tts.sound', 고른 곡 'tts.song'). 열려 있는 동안 게임은 멈춤
    ===================================================================== */
 const SET_KEY = 'tts.settings';
-function getSettings() { return { aimAssistPx: CONFIG.aimAssistPx, rotMul: CONFIG.rotMul, timePerFace: CONFIG.timePerFace, volume: CONFIG.sound.volume, newRules: CONFIG.newRules, netMap: CONFIG.netMap, music: CONFIG.sound.music, pick: CONFIG.mode.pick }; }
+function getSettings() { return { aimAssistPx: CONFIG.aimAssistPx, rotMul: CONFIG.rotMul, timePerFace: CONFIG.timePerFace, volume: CONFIG.sound.volume, newRules: CONFIG.newRules, netMap: CONFIG.netMap, music: CONFIG.sound.music }; }
 const SET_DEFAULT = getSettings();
 function applySettings(s) {
   const R = CONFIG.settings, ok = (k, v) => typeof v === 'number' && isFinite(v) ? clamp(v, R[k].min, R[k].max) : SET_DEFAULT[k];
@@ -5536,51 +5526,41 @@ function applySettings(s) {
   CONFIG.newRules = ok('newRules', s.newRules);
   CONFIG.netMap = ok('netMap', s.netMap); showNet();
   CONFIG.sound.music = ok('music', s.music);
-  CONFIG.mode.pick = ok('pick', s.pick); renderPicks();
 }
 function saveSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(getSettings())); } catch (e) { } }
 try { applySettings({ ...SET_DEFAULT, ...JSON.parse(localStorage.getItem(SET_KEY) || '{}') }); } catch (e) { applySettings(SET_DEFAULT); }
 
-const pct = v => `${Math.round(v * 100)}%`, onOff = v => v ? '켬' : '끔';
-// 왼쪽 칸 6줄 · 오른쪽 칸 7줄. key = CONFIG 값(− +), cyc = 돌아가며 고르기(◀ ▶), act = 누르는 일
-const SET_LEFT = 6;
+const pct = v => `${Math.round(v * 100)}%`, muted = t => SFX.on ? t : '소리가 꺼져 있어요. 맨 위에서 켜 주세요';
+// 칸마다 [묶음 이름, 줄 수]. 줄: sw = 켬·끔 스위치, key = CONFIG 값(− +), cyc = 돌아가며 고르기(◀ ▶), act = 누르는 일
+const SET_COLS = [[['소리', 4], ['기록', 2]], [['게임', 5], ['초기화', 1]]];
 const SET_ROWS = [
-  { cyc: d => { const L = Object.keys(MODES), n = L[(L.indexOf(wantMode || mode) + d + L.length) % L.length]; if (state === 'title') { setMode(n); goTitle(); setBg('title', true); } else wantMode = n; }, name: '모드', show: () => MODES[wantMode || mode].name,
-    help: () => wantMode && wantMode !== mode ? '처음 화면으로 돌아가면 바뀌어요' : '배경과 이야기가 바뀌어요. 순위는 함께 써요<br>새로 열면 다시 북극성을 찾아라부터 시작해요' },
-  { key: 'pick', name: '모드·소리 버튼', show: onOff,
-    help: () => '끄면 처음 화면에서 두 버튼을 숨겨요. 한 모드로만 쓸 때' },
-  { cyc: d => Music.step(d), name: '배경음악', show: () => Music.label(),
-    help: () => '지금 모드에서 나올 곡. 모드마다 따로 골라요<br>새로 열면 모드마다 정해진 곡으로 돌아가요' },
-  { key: 'music', name: '배경음악 크기', show: pct,
-    help: () => SFX.on ? '타이틀과 결과 화면에서는 이보다 작게 나와요' : '지금은 소리를 꺼 두었어요. M 키로 켜요' },
-  { key: 'volume', name: '효과음 크기', show: pct,
-    help: () => SFX.on ? '바꾸면 소리를 한 번 들려 줘요' : '지금은 소리를 꺼 두었어요. M 키로 켜요' },
-  { key: 'netMap', name: '전개도 지도', show: onOff,
-    help: () => '단계에서 왼쪽 아래에 켠 면을 전개도로 보여 줘요' },
-  { key: 'aimAssistPx', name: '조준 보정 거리', show: v => `${v}px`,
-    help: () => '이 거리 안의 면은 맞힌 것으로 쳐요<br>총이 흔들리면 크게' },
-  { key: 'rotMul', name: '회전 속도', show: pct,
-    help: () => '모든 단계의 입체가 도는 빠르기<br>지금 단계에도 바로 적용' },
-  { key: 'timePerFace', name: '단계 제한 시간(면 1개당)', show: v => `${v.toFixed(1)}초`,
-    help: v => `정사면체 ${4 * v + CONFIG.timeBase}초 · 정이십면체 ${20 * v + CONFIG.timeBase}초<br>다음 단계부터 적용` },
-  { key: 'newRules', name: '이어 쏘기 · 별똥별 면', show: onOff,
-    help: () => '끄면 처음 판과 같은 규칙. 다음 단계부터 적용' },
-  { act: 'hofCsv', name: '기록 파일로 저장',
-    help: () => `저장된 기록 ${hofAll.length}개를 엑셀에서 열 수 있는 파일(CSV)로 내려받아요` },
-  { act: 'hofClear', name: '명예의 전당 초기화',
-    help: () => `저장된 기록 ${hofAll.length}개(오늘 ${hofToday().length}명)를 모두 지워요. 되돌릴 수 없어요` },
-  { act: 'reset', name: '기본값으로', help: () => '모드만 빼고 모든 값과 고른 곡을 처음으로 되돌려요. 기록은 그대로' },
+  { sw: 1, name: '전체 소리', get: () => SFX.on, set: v => { SFX.setOn(v); renderSound(); }, help: () => '음악과 효과음을 한꺼번에 켜고 꺼요' },
+  { cyc: d => Music.step(d), snd: 1, name: '배경음악', show: () => Music.label(), base: () => Music.base(), help: () => muted('모드마다 어울리는 곡이 정해져 있어요<br>지금 모드에서 다른 곡을 골라도 돼요') },
+  { key: 'music', snd: 1, name: '배경음악 크기', show: pct, help: () => muted('처음 화면과 결과 화면에서는 조금 더 작게 나와요') },
+  { key: 'volume', snd: 1, name: '효과음 크기', show: pct, help: () => muted('바꾸면 소리를 한 번 들려 줘요') },
+  { act: 'hofCsv', name: '기록 파일로 저장', help: () => `이 기기에 저장된 기록 ${hofAll.length}개를<br>엑셀에서 여는 파일(CSV)로 받아요` },
+  { act: 'hofClear', name: '명예의 전당 초기화', help: () => `이 기기에 저장된 기록 ${hofAll.length}개(오늘 ${hofToday().length}명)를<br>모두 지워요. 되돌릴 수 없어요` },
+  { key: 'aimAssistPx', name: '조준 보정 거리', show: v => `${v}px`, help: () => '이만큼 벗어나도 맞힌 것으로 쳐요<br>맞히기 어려우면 크게' },
+  { key: 'rotMul', name: '회전 속도', show: pct, help: () => '입체가 도는 빠르기예요. 느릴수록 쉬워요' },
+  { key: 'timePerFace', name: '단계 제한 시간<em>(면 1개당)</em>', show: v => `${v.toFixed(1)}초`, help: v => `정사면체 ${4 * v + CONFIG.timeBase}초 · 정이십면체 ${20 * v + CONFIG.timeBase}초<br>다음 단계부터 바뀌어요` },
+  { key: 'newRules', sw: 1, name: '이어 쏘기 · 별똥별 면', help: () => '바로 옆 면을 이어 쏘면 추가 점수, 빨간 별똥별 면은<br>이웃 면까지 켜져요. 다음 단계부터 바뀌어요' },
+  { key: 'netMap', sw: 1, name: '전개도 지도', help: () => '맞힌 면을 왼쪽 아래 전개도에 보여 줘요' },
+  { act: 'reset', name: '기본값으로', help: () => '모든 설정을 처음 값으로 되돌려요. 기록은 그대로 남아요' },
 ];
-let settingsOpen = false, setSel = 0, setConfirmUntil = 0, setDoneMsg = '';
-function settingStep(r, dir) {
+let settingsOpen = false, setSel = 0, setAt = 0, setConfirmUntil = 0, setDoneMsg = '';   // setAt = 마지막으로 만진 시각
+const swOn = r => r.get ? !!r.get() : !!getSettings()[r.key];
+function settingStep(r, dir) {   // dir: −1 · +1, 스위치는 0이면 뒤집기
   if (r.cyc) { r.cyc(dir); sfx('button'); return; }
-  const key = r.key;
-  const R = CONFIG.settings[key], cur = getSettings()[key];
-  const v = +clamp(Math.round((cur + dir * R.step) / R.step) * R.step, R.min, R.max).toFixed(2);
-  if (v === cur) return;
-  applySettings({ ...getSettings(), [key]: v });
+  let v;
+  if (r.sw) { v = dir ? +(dir > 0) : +!swOn(r); if (!!v === swOn(r)) return; if (r.set) { r.set(!!v); sfx('button'); return; } }
+  else {
+    const R = CONFIG.settings[r.key], cur = getSettings()[r.key];
+    v = +clamp(Math.round((cur + dir * R.step) / R.step) * R.step, R.min, R.max).toFixed(2);
+    if (v === cur) return;
+  }
+  applySettings({ ...getSettings(), [r.key]: v });
   saveSettings();
-  if (key === 'volume') sfx('hit', 6); else sfx('button');
+  if (r.key === 'volume') sfx('hit', 6); else sfx('button');
 }
 function settingAct(act) {
   if (act === 'hofCsv') { hofCsv(); setDoneMsg = 'hofCsv'; sfx('button'); return; }
@@ -5591,7 +5571,7 @@ function settingAct(act) {
       sfx('fake');
     } else { setConfirmUntil = performance.now() + CONFIG.settings.confirmTime * 1000; setDoneMsg = ''; sfx('button'); }
   } else if (act === 'reset') {
-    applySettings(SET_DEFAULT); Music.reset();
+    applySettings(SET_DEFAULT); SFX.setOn(CONFIG.sound.on); renderSound(); Music.reset();
     try { localStorage.removeItem(SET_KEY); } catch (e) { }
     setDoneMsg = 'reset'; sfx('button');
   }
@@ -5605,71 +5585,86 @@ function hofCsv() {   // 기록 전부를 CSV로(맨 앞 BOM = 엑셀에서 한�
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 function renderSettings() {
-  const s = getSettings(), confirming = performance.now() < setConfirmUntil;
+  const s = getSettings(), confirming = performance.now() < setConfirmUntil, B = (i, what, cls, t) => `<div class="set-b${cls}" data-s="${what}" data-i="${i}">${t}</div>`;
   const rows = SET_ROWS.map((r, i) => {
     let ctrl;
-    if (r.cyc) {
-      ctrl = `<div class="set-b pm" data-s="dec" data-i="${i}">◀</div><div class="set-val txt">${r.show()}</div><div class="set-b pm" data-s="inc" data-i="${i}">▶</div>`;
-    } else if (r.key) {
+    if (r.sw) ctrl = `<div class="set-sw${swOn(r) ? ' on' : ''}" data-s="tog" data-i="${i}"><i></i>${swOn(r) ? '켬' : '끔'}</div>`;
+    else if (r.cyc) ctrl = B(i, 'dec', ' pm', '◀') + `<div class="set-val txt">${r.show()}<small>${r.base()}</small></div>` + B(i, 'inc', ' pm', '▶');
+    else if (r.key) {
       const R = CONFIG.settings[r.key], v = s[r.key];
-      ctrl = `<div class="set-b pm${v <= R.min ? ' off' : ''}" data-s="dec" data-i="${i}">−</div><div class="set-val">${r.show(v)}<small>기본 ${r.show(SET_DEFAULT[r.key])}</small></div><div class="set-b pm${v >= R.max ? ' off' : ''}" data-s="inc" data-i="${i}">+</div>`;
-    } else if (r.act === 'hofClear') {
-      ctrl = confirming ? `<div class="set-b warn" data-s="act" data-i="${i}">한 번 더 누르면 지워져요</div>`
-        : setDoneMsg === 'hofClear' ? `<div class="set-b done" data-s="act" data-i="${i}">지웠어요 ✓</div>`
-        : `<div class="set-b" data-s="act" data-i="${i}">기록 모두 지우기</div>`;
-    } else if (r.act === 'hofCsv') {
-      ctrl = `<div class="set-b${setDoneMsg === 'hofCsv' ? ' done' : ''}" data-s="act" data-i="${i}">${setDoneMsg === 'hofCsv' ? '저장했어요 ✓' : '파일로 저장'}</div>`;
-    } else {
-      ctrl = setDoneMsg === 'reset' ? `<div class="set-b done" data-s="act" data-i="${i}">되돌렸어요 ✓</div>` : `<div class="set-b" data-s="act" data-i="${i}">되돌리기</div>`;
+      ctrl = B(i, 'dec', ' pm' + (v <= R.min ? ' off' : ''), '−') + `<div class="set-val">${r.show(v)}<small>기본 ${r.show(SET_DEFAULT[r.key])}</small></div>` + B(i, 'inc', ' pm' + (v >= R.max ? ' off' : ''), '+');
     }
-    return `<div class="set-row${i === setSel ? ' sel' : ''}" data-row="${i}"><div><div class="set-name">${r.name}</div><div class="set-help">${r.help(r.key ? s[r.key] : 0)}</div></div><div class="set-ctrl">${ctrl}</div></div>`;
+    else if (r.act === 'hofClear') ctrl = confirming ? B(i, 'act', ' warn', '한 번 더 누르면 지워져요') : setDoneMsg === 'hofClear' ? B(i, 'act', ' done', '지웠어요 ✓') : B(i, 'act', '', '모두 지우기');
+    else if (r.act === 'hofCsv') ctrl = setDoneMsg === 'hofCsv' ? B(i, 'act', ' done', '저장했어요 ✓') : B(i, 'act', '', '파일로 저장');
+    else ctrl = setDoneMsg === 'reset' ? B(i, 'act', ' done', '되돌렸어요 ✓') : B(i, 'act', '', '되돌리기');
+    return `<div class="set-row${i === setSel ? ' sel' : ''}${r.snd && !SFX.on ? ' mute' : ''}" data-row="${i}"><div><div class="set-name">${r.name}</div><div class="set-help">${r.help(r.key ? s[r.key] : 0)}</div></div><div class="set-ctrl">${ctrl}</div></div>`;
   });
-  $('#set-panel').innerHTML = `<div class="set-head"><div><div class="set-k">진행 요원 · F2</div><div class="set-t">설정</div></div><div class="set-b" data-s="close">닫기</div></div>`
-    + `<div class="set-cols"><div>${rows.slice(0, SET_LEFT).join('')}</div><div>${rows.slice(SET_LEFT).join('')}</div></div>`
-    + `<div class="set-foot"><span><b>↑↓</b> 고르기 · <b>←→</b> 바꾸기 · <b>Enter</b> 실행 · <b>F2·Esc</b> 닫기 · 총으로 눌러도 돼요</span><span>바꾼 값은 바로 저장돼요</span></div>`;
+  let k = 0;
+  const cols = SET_COLS.map(c => `<div>${c.map(([t, n]) => `<div class="set-sec">${t}</div>${rows.slice(k, k += n).join('')}`).join('')}</div>`).join(''), sel = SET_ROWS[setSel];
+  $('#set-panel').innerHTML = `<div class="set-head"><div class="set-t">설정</div><div class="set-b" data-s="close">닫기</div></div><div class="set-cols">${cols}</div>`
+    + `<div class="set-foot"><span class="keys"><b>↑↓</b> 고르기 · <b>←→</b> 바꾸기 · <b>Enter</b> 누르기 · <b>Esc</b> 닫기</span><span class="tip">${sel.help(sel.key ? s[sel.key] : 0).replace(/<br>/g, ' ')}</span><span class="note">바꾼 값은 바로 저장돼요<span class="f2"> · 게임 중에는 <b>F2</b>로 열어요</span></span></div>`;
 }
 function openSettings() {
   closePick();
-  settingsOpen = true; setSel = 0; setConfirmUntil = 0; setDoneMsg = '';
+  settingsOpen = true; setSel = 0; setAt = performance.now(); setConfirmUntil = 0; setDoneMsg = '';
   nameIn.blur();
   renderSettings();
-  $('#settings').classList.add('on');
+  $('#settings').classList.add('on'); document.documentElement.classList.add('picking');
 }
 function closeSettings() {
-  settingsOpen = false; setConfirmUntil = 0;
-  $('#settings').classList.remove('on');
+  settingsOpen = false; setConfirmUntil = 0; lastInputAt = gameTime;
+  $('#settings').classList.remove('on'); document.documentElement.classList.remove('picking');
   if (state === 'result') nameIn.focus({ preventScroll: true });
 }
 function settingsKey(e) {
-  const r = SET_ROWS[setSel];
+  const r = SET_ROWS[setSel]; setAt = performance.now();
   if (e.key === 'Escape') return closeSettings();
   if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { setSel = (setSel + (e.key === 'ArrowUp' ? -1 : 1) + SET_ROWS.length) % SET_ROWS.length; setConfirmUntil = 0; setDoneMsg = ''; }
-  else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && (r.key || r.cyc)) { settingStep(r, e.key === 'ArrowLeft' ? -1 : 1); setDoneMsg = ''; }
+  else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !r.act) { settingStep(r, e.key === 'ArrowLeft' ? -1 : 1); setDoneMsg = ''; }
   else if ((e.key === 'Enter' || e.key === ' ') && r.act && !e.repeat) settingAct(r.act);
+  else if ((e.key === 'Enter' || e.key === ' ') && r.sw && !e.repeat) { settingStep(r, 0); setDoneMsg = ''; }
   else return;
   renderSettings();
 }
+function setButtonAt(x, y) {   // 조준선에 가장 가까운 버튼(조금 벗어나도)
+  let best = null, bd = 16;
+  for (const el of document.querySelectorAll('#set-panel [data-s]')) {
+    const r = el.getBoundingClientRect(), x0 = (r.left - stageLeft) / stageScale, y0 = (r.top - stageTop) / stageScale, x1 = (r.right - stageLeft) / stageScale, y1 = (r.bottom - stageTop) / stageScale;
+    const d = Math.hypot(Math.max(x0 - x, 0, x - x1), Math.max(y0 - y, 0, y - y1)); if (d < bd) { bd = d; best = el; }
+  }
+  return best;
+}
 function shootSettings(x, y) {
-  const el = [...document.querySelectorAll('#set-panel [data-s]')].find(b => hitEl(b, x, y, 6));
+  setAt = performance.now();
+  const el = setButtonAt(x, y);
   if (el) {
     const i = +el.dataset.i, what = el.dataset.s;
     if (what === 'close') { sfx('button'); return closeSettings(); }
     if (setSel !== i) { setSel = i; setConfirmUntil = 0; }
-    if (what === 'dec' || what === 'inc') { settingStep(SET_ROWS[i], what === 'dec' ? -1 : 1); setDoneMsg = ''; }
-    else settingAct(SET_ROWS[i].act);
+    if (what === 'act') settingAct(SET_ROWS[i].act);
+    else { settingStep(SET_ROWS[i], what === 'dec' ? -1 : what === 'inc' ? 1 : 0); setDoneMsg = ''; }
     renderSettings();
     const b = $(`#set-panel [data-s="${what}"][data-i="${i}"]`);
     if (b) { b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 120); }
     return;
   }
+  if (!hitEl($('#set-panel'), x, y)) { sfx('button'); return closeSettings(); }   // 창 밖을 쏘면 닫힘
   const row = [...document.querySelectorAll('#set-panel .set-row')].find(rw => hitEl(rw, x, y));
   if (row) { setSel = +row.dataset.row; setConfirmUntil = 0; setDoneMsg = ''; renderSettings(); }
 }
-setInterval(() => {   // '한 번 더 누르면 지워져요'가 시간이 지나면 원래대로
-  if (settingsOpen && setConfirmUntil && performance.now() >= setConfirmUntil) { setConfirmUntil = 0; renderSettings(); }
+function aimSettings() {   // 조준선이 올라간 버튼을 밝게. 창이 떠 있는 동안 게임은 멈춰 있어서 따로 부름(손가락은 머무는 곳이 없으니 빼고)
+  const at = TOUCH ? null : setButtonAt(pointer.x, pointer.y);
+  for (const b of document.querySelectorAll('#set-panel [data-s]')) b.classList.toggle('aim', b === at);
+  if (!!at !== aimLocked) { aimLocked = !!at; $('#cross-in').classList.toggle('lock', aimLocked); }
+}
+setInterval(() => {
+  if (!settingsOpen) return;
+  const t = performance.now();
+  if (setConfirmUntil && t >= setConfirmUntil) { setConfirmUntil = 0; renderSettings(); }   // '한 번 더 누르면 지워져요'가 시간이 지나면 원래대로
+  if (state === 'title' && t - setAt > CONFIG.settings.idle * 1000) closeSettings();          // 처음 화면에서 열어 둔 채 자리를 뜨면 저절로 닫힘
 }, 250);
 
-/* ---------------- 진행 요원 키보드 ---------------- */
+/* ---------------- 키보드: Esc 처음 화면 · F2 설정 · M 소리 · 숫자 1~7 단계 건너뛰기(점검용) ---------------- */
 addEventListener('keydown', e => {
   lastInputAt = gameTime;
   if (namePad.classList.contains('on')) { if (e.key === 'Escape') namePad.classList.remove('on'); return; }   // 이름 쓰기 창(터치 기기)에 치는 중
